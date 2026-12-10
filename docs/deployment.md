@@ -19,7 +19,8 @@ The SQLite database holds the card data, the API tokens (Sanctum, one user per c
 
 ```bash
 cp .env.deploy.example .env.deploy   # once, values below
-./deploy.sh
+./deploy.sh          # newest release tag (v*)
+./deploy.sh v1.2.0   # a given release tag
 ```
 
 `.env.deploy` (stays on the Mac, gitignored):
@@ -34,7 +35,9 @@ DEPLOY_PHP=/opt/php83/bin/php
 
 Values for user, host and port: ask the maintainer. No password, no token: SSH uses your key.
 
-What happens: `npm run build` on the Mac, rsync of `public/build` to the server, then SSH to the server, where `_deploy.sh` checks the branch (`main`) and a clean working tree, pulls with `--ff-only` and runs `composer install --no-dev`, `migrate --force` and `optimize:clear`.
+What happens: `deploy.sh` takes the newest `v*` tag (or the one given) and checks that it exists on `origin`. It builds `public/build` from that tag on the Mac and uploads it with rsync. Then it connects over SSH, where `_deploy.sh` checks a clean working tree, fetches the tags, checks the tag out (detached) and runs `composer install --no-dev`, `migrate --force` and `optimize:clear`. `main` is never deployed: what is not released does not go live.
+
+Moving to tags: the newest tag `v0.2.0` is older than `main` (e.g. the `cards:sync` fix `952e1de` is not in it). Make a new release before the first tag deploy.
 
 ## Card data
 
@@ -87,13 +90,13 @@ curl -s -o /dev/null -w "%{http_code}\n" https://cards.optcg.ch/docs/api        
 
 ## Rollback
 
-`git revert` on `main`, then `./deploy.sh` again. Never change files on the server: the next deploy aborts on a dirty working tree. If the card data is wrong, run `php artisan cards:sync` again.
+Deploy an older release tag: `./deploy.sh <older tag>`. A rollback does not undo migrations; if the older release does not work with the newer schema, fix forward with a new patch release. Never change files on the server: the next deploy aborts on a dirty working tree. If the card data is wrong, run `php artisan cards:sync` again.
 
 ## When the deploy aborts
 
-- "server is on branch …": on the server `git checkout main`.
+- "no release tag (v*) found": make a release first and push the tag.
+- "tag … not found on origin": the tag is missing on GitHub or misspelt; check `git tag --list 'v*'`.
 - "uncommitted changes …": on the server `git status`, find out where the change came from, then `git checkout -- <file>`.
-- `git pull` not a fast-forward: someone committed on the server. Do not merge there; ask.
 - Permission denied (publickey) towards GitHub: `ssh -T git@github-op-cards` on the server; is the deploy key still on GitHub?
 - Laravel fails with odd errors from an old state: on the server `rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php`, then `./deploy.sh` again.
 
@@ -130,7 +133,7 @@ rm index.html public/index.html      # only the Plesk placeholders that exist
 git init
 git remote add origin git@github-op-cards:ditshej/one-piece-cards-api.git
 git fetch origin main
-git checkout -b main --track origin/main
+git checkout --detach FETCH_HEAD
 echo /public/.well-known/ >> .git/info/exclude
 git status --short                   # empty
 ```

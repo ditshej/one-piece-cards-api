@@ -28,7 +28,7 @@
 
 ### Deploy (details: `docs/deployment.md`)
 
-- Only the maintainer deploys, by hand: `./deploy.sh`, `php artisan cards:sync`, `./create-token.sh`. No CI deploy.
+- Only the maintainer deploys, by hand: `./deploy.sh` (newest `v*` tag, never `main`), `php artisan cards:sync`, `./create-token.sh`. No CI deploy.
 - Never by an agent: these commands, SSH, DNS, or edits on the server (a dirty server tree breaks the next deploy).
 - The production database is never copied in either direction.
 - The weekly import job in `routes/console.php` stays in code but is off in production; do not enable it without the maintainer.

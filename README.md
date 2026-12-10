@@ -205,7 +205,7 @@ Then deploy:
 ./deploy.sh
 ```
 
-Builds frontend assets, uploads them via rsync, and runs `_deploy.sh` on the server (git pull, composer install, migrate, optimize).
+Deploys the newest `v*` release tag (or `./deploy.sh <tag>`): builds frontend assets from the tag, uploads them via rsync, and runs `_deploy.sh` on the server (tag checkout, composer install, migrate, optimize). `main` is never deployed.
 
 Server setup, scheduler, checks and troubleshooting: [`docs/deployment.md`](docs/deployment.md).
 

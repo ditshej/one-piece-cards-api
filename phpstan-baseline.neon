@@ -169,30 +169,6 @@ parameters:
 			path: app/Console/Commands/ResolveCardsCommand.php
 
 		-
-			message: '#^Cannot call method count\(\) on Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
-			message: '#^Cannot call method first\(\) on Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
-			message: '#^Cannot call method sum\(\) on Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\|null\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
-			message: '#^Cannot call method values\(\) on Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
 			message: '#^Cannot cast mixed to int\.$#'
 			identifier: cast.int
 			count: 3
@@ -253,12 +229,6 @@ parameters:
 			path: app/Console/Commands/ResolveCardsCommand.php
 
 		-
-			message: '#^Parameter \#1 \$leaders of method App\\Console\\Commands\\ResolveCardsCommand\:\:checkComposition\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
 			message: '#^Parameter \#1 \$source of method Illuminate\\Support\\Collection\<int,mixed\>\:\:concat\(\) expects iterable\<\(int\|string\), mixed\>, mixed given\.$#'
 			identifier: argument.type
 			count: 1
@@ -278,24 +248,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$array of function implode expects array\<string\>, array\<mixed, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
-			message: '#^Parameter \#2 \$card of method App\\Console\\Commands\\ResolveCardsCommand\:\:checkName\(\) expects App\\Models\\Card, App\\Models\\Card\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
-			message: '#^Parameter \#2 \$card of method App\\Console\\Commands\\ResolveCardsCommand\:\:resolveEntry\(\) expects App\\Models\\Card, App\\Models\\Card\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/ResolveCardsCommand.php
-
-		-
-			message: '#^Parameter \#2 \$deck of method App\\Console\\Commands\\ResolveCardsCommand\:\:checkComposition\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Console/Commands/ResolveCardsCommand.php

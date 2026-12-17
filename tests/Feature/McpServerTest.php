@@ -9,6 +9,7 @@ use App\Mcp\Tools\ListPacksTool;
 use App\Models\Card;
 use App\Models\Pack;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
+use Laravel\Mcp\Server\Attributes\Instructions;
 
 it('list-packs returns all packs', function () {
     Pack::factory()->count(3)->create();
@@ -162,4 +163,19 @@ it('list-cards names the MCP argument in validation errors', function () {
 
     CardsServer::tool(ListCardsTool::class, ['pack_label' => ['a']])
         ->assertHasErrors(['pack_label']);
+});
+
+it('names the registered tools in the instructions and the README', function () {
+    $names = collect([ListPacksTool::class, GetPackTool::class, ListCardsTool::class, GetCardTool::class])
+        ->map(fn (string $tool) => (new $tool)->name());
+
+    expect($names->all())->toBe(['list-packs-tool', 'get-pack-tool', 'list-cards-tool', 'get-card-tool']);
+
+    $instructions = (new ReflectionClass(CardsServer::class))->getAttributes(Instructions::class)[0]->newInstance()->value;
+    $readme = file_get_contents(base_path('README.md'));
+
+    $names->each(function (string $name) use ($instructions, $readme) {
+        expect($instructions)->toContain($name.' (');
+        expect($readme)->toContain('`'.$name.'`');
+    });
 });

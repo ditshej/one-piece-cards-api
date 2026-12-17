@@ -59,6 +59,39 @@ it('aborts deploy.sh for a tag that is not on origin', function () {
         ->and(file_exists("{$this->root}/bin/ssh-called"))->toBeFalse();
 });
 
+it('aborts deploy.sh for a pre-release tag', function () {
+    $process = sh('sh ./deploy.sh v1.1.0-rc1', "{$this->root}/work", $this->env);
+
+    expect($process->getExitCode())->not->toBe(0)
+        ->and($process->getErrorOutput())->toContain('not a release tag (vX.Y.Z)')
+        ->and(file_exists("{$this->root}/bin/ssh-called"))->toBeFalse();
+});
+
+it('aborts _deploy.sh for a pre-release tag', function () {
+    $process = sh('sh ./_deploy.sh v1.1.0-rc1', "{$this->root}/work", ['DEPLOY_PHP' => '/bin/true']);
+
+    expect($process->getExitCode())->not->toBe(0)
+        ->and($process->getErrorOutput())->toContain('not a release tag (vX.Y.Z)');
+});
+
+it('deploys the newest vX.Y.Z tag from origin and skips pre-releases', function () {
+    collect(['npm', 'rsync'])->each(function (string $tool) {
+        File::put("{$this->root}/bin/{$tool}", "#!/bin/sh\nexit 0\n");
+        chmod("{$this->root}/bin/{$tool}", 0755);
+    });
+    File::put("{$this->root}/bin/ssh", "#!/bin/sh\necho \"\$@\" > \"\$(dirname \"\$0\")/ssh-args\"\n");
+
+    $git = 'git -c user.name=Test -c user.email=test@example.com';
+    collect(['v1.9.0', 'v1.10.0', 'v1.10.1-rc1'])->each(
+        fn (string $tag) => sh("{$git} tag {$tag} && git push -q origin {$tag}", "{$this->root}/work")
+    );
+
+    $process = sh('sh ./deploy.sh', "{$this->root}/work", $this->env);
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(File::get("{$this->root}/bin/ssh-args"))->toContain("_deploy.sh 'v1.10.0'");
+});
+
 it('aborts _deploy.sh for a non v argument', function () {
     $process = sh('sh ./_deploy.sh main', "{$this->root}/work", ['DEPLOY_PHP' => '/bin/true']);
 

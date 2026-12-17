@@ -35,7 +35,7 @@ DEPLOY_PHP=/opt/php83/bin/php
 
 Values for user, host and port: ask the maintainer. No password, no token: SSH uses your key.
 
-What happens: `deploy.sh` takes the newest `v*` tag (or the one given) and checks that it exists on `origin`. It builds `public/build` from that tag on the Mac and uploads it with rsync. Then it connects over SSH, where `_deploy.sh` checks a clean working tree, fetches the tags, checks the tag out (detached) and runs `composer install --no-dev`, `migrate --force` and `optimize:clear`. `main` is never deployed: what is not released does not go live.
+What happens: `deploy.sh` takes the newest `vX.Y.Z` tag on `origin` (or the one given) and checks that it exists on `origin`. It builds `public/build` from that tag on the Mac and uploads it with rsync. Then it connects over SSH, where `_deploy.sh` checks a clean working tree, fetches the tags, checks the tag out (detached) and runs `composer install --no-dev`, `migrate --force` and `optimize:clear`. `main` is never deployed: what is not released does not go live.
 
 Moving to tags: the newest tag `v0.2.0` is older than `main` (e.g. the `cards:sync` fix `952e1de` is not in it). Make a new release before the first tag deploy.
 
@@ -94,8 +94,10 @@ Deploy an older release tag: `./deploy.sh <older tag>`. A rollback does not undo
 
 ## When the deploy aborts
 
-- "no release tag (v*) found": make a release first and push the tag.
-- "tag … not found on origin": the tag is missing on GitHub or misspelt; check `git tag --list 'v*'`.
+- "no release tag (vX.Y.Z) found on origin": make a release first and push the tag. Only tags of exactly the form `vX.Y.Z` count; pre-releases like `v1.1.0-rc1` and local tags are ignored.
+- "not a release tag (vX.Y.Z)": the given tag has another form; use e.g. `v1.2.0`.
+- "set DEPLOY_PHP in .env.deploy": `DEPLOY_PHP` is missing in `.env.deploy`.
+- "tag … not found on origin": the tag is missing on GitHub or misspelt; check `git ls-remote --tags origin`.
 - "uncommitted changes …": on the server `git status`, find out where the change came from, then `git checkout -- <file>`.
 - Permission denied (publickey) towards GitHub: `ssh -T git@github-op-cards` on the server; is the deploy key still on GitHub?
 - Laravel fails with odd errors from an old state: on the server `rm -f bootstrap/cache/packages.php bootstrap/cache/services.php bootstrap/cache/config.php`, then `./deploy.sh` again.

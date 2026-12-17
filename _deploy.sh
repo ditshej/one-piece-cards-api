@@ -5,15 +5,31 @@ set -eu
 # deploy.sh passes in.
 
 TAG="${1:?usage: _deploy.sh <tag>}"
-PHP="${DEPLOY_PHP:-/opt/php83/bin/php}"
+PHP="${DEPLOY_PHP:?set DEPLOY_PHP in .env.deploy}"
 
-case "$TAG" in
-    v*) ;;
-    *)
-        echo "Deploy aborted: '$TAG' is not a release tag (v*)." >&2
-        exit 1
-        ;;
-esac
+# A release tag is exactly vX.Y.Z (digits only), so no other characters
+# reach git or the SSH command.
+is_release_tag() {
+    case "$1" in
+        v*.*.*) ;;
+        *) return 1 ;;
+    esac
+    set -- "${1#v}"
+    major=${1%%.*}
+    rest=${1#*.}
+    minor=${rest%%.*}
+    patch=${rest#*.}
+    for part in "$major" "$minor" "$patch"; do
+        case "$part" in
+            '' | *[!0-9]*) return 1 ;;
+        esac
+    done
+}
+
+if ! is_release_tag "$TAG"; then
+    echo "Deploy aborted: '$TAG' is not a release tag (vX.Y.Z)." >&2
+    exit 1
+fi
 
 git fetch --quiet --tags origin
 
@@ -28,10 +44,10 @@ fi
 
 git checkout --quiet --detach "refs/tags/$TAG"
 
-$PHP /usr/bin/composer install --no-interaction --optimize-autoloader --no-dev
+"$PHP" /usr/bin/composer install --no-interaction --optimize-autoloader --no-dev
 
-$PHP artisan migrate --force
+"$PHP" artisan migrate --force
 
-$PHP artisan optimize:clear
+"$PHP" artisan optimize:clear
 
 echo "Deployed: $TAG ($(git rev-parse --short HEAD))"

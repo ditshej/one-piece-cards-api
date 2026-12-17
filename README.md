@@ -139,10 +139,10 @@ The API exposes an [MCP](https://modelcontextprotocol.io) server at `/mcp` for u
 
 | Tool | Description |
 |------|-------------|
-| `list-packs` | List all card packs |
-| `get-pack` | Get a pack with its cards |
-| `list-cards` | List cards with filters |
-| `get-card` | Get a single card |
+| `list-packs-tool` | List all card packs |
+| `get-pack-tool` | Get a pack with its cards |
+| `list-cards-tool` | List cards with filters |
+| `get-card-tool` | Get a single card |
 
 Authentication uses the same Bearer token as the REST API.
 
